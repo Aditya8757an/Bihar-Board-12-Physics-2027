@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bihar Board Physics Quiz - Aditya</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#fff7e6;margin:0}
+.header{background:#ff6b00;color:#fff;padding:18px;text-align:center;position:sticky;top:0;z-index:10}
+.header h1{margin:0;font-size:22px}
+.header p{margin:5px 0 0;font-size:13px}
+.menu{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 10px 0}
+.menu button{border:none;background:#fff;padding:12px 14px;border-radius:12px;box-shadow:0 2px 8px #ddd;font-weight:bold;color:#333;font-size:14px;cursor:pointer}
+.menu button.active{background:#ff6b00;color:#fff}
+.topbar{display:flex;justify-content:space-between;background:#fff;margin:12px;padding:12px 15px;border-radius:12px;box-shadow:0 2px 8px #ddd;font-weight:bold}
+.wrap{max-width:650px;margin:auto;padding:0 12px 30px}
+.card{background:#fff;padding:18px;border-radius:15px;box-shadow:0 4px 12px #ddd;margin-top:12px}
+.qno{color:#ff6b00;font-weight:bold;font-size:13px}
+.q{font-size:19px;font-weight:bold;margin:8px 0 15px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;background:#f6f6f6;border:2px solid #eee;padding:13px;border-radius:12px;margin:8px 0;font-size:16px;cursor:pointer}
+.opt.correct{background:#22c55e !important;color:#fff;border-color:#22c55e}
+.opt.wrong{background:#ef4444 !important;color:#fff;border-color:#ef4444}
+.explain{display:none;background:#e8f5e9;padding:12px;border-radius:10px;margin-top:10px;font-size:15px}
+.next{background:#ff6b00;color:#fff;border:none;padding:13px;width:100%;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer;margin-top:12px;display:none}
+.result{text-align:center;display:none}
+.restart{background:#25D366;color:#fff;border:none;padding:13px 20px;border-radius:12px;font-size:17px;cursor:pointer}
+.year{background:#ffe0b2;color:#e65100;padding:3px 8px;border-radius:20px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>📚 Bihar Board Physics Quiz - Aditya</h1>
+<p>Chapter 1 : वैद्युत आवेश तथा क्षेत्र | Most Important Objective</p>
+</div>
+<div class="wrap">
+<div class="menu">
+<button id="btn1" class="active" onclick="switchTest('test1')">🏠 Pehla Test</button>
+<button id="btn2" onclick="switchTest('test2')">📘 Dusra Test</button>
+<button id="btn3" onclick="switchTest('model')">📝 Model Paper 2027</button>
+</div>
+<div class="topbar"><span id="progress">Question 1 / 20</span><span id="score">Score: 0 ✅ | 0 ❌</span></div>
+<div id="quizBox" class="card">
+<div><span class="qno" id="qno">Q.1</span> <span class="year" id="year"></span></div>
+<div class="q" id="question"></div>
+<div id="options"></div>
+<div class="explain" id="explain"></div>
+<button class="next" id="nextBtn" onclick="nextQ()">Next Question ➡️</button>
+</div>
+<div id="resultBox" class="card result">
+<h2>🎉 Test Khatam!</h2>
+<p id="finalScore" style="font-size:20px;font-weight:bold"></p>
+<p id="msg"></p>
+<button class="restart" onclick="restartTest()">🔄 Phir Se Try Karo</button>
+</div>
+</div>
+<script>
+const allData={
+test1:[
+{q:"आवेश का विमा होता है?",y:"2020A",o:["AT","AT⁻¹","A⁻¹T","AT²"],a:0,exp:"आवेश = धारा × समय, इसलिए विमा = [AT]"},
+{q:"इलेक्ट्रॉन पर आवेश के लिए कौन सही है?",y:"2022A",o:["e = 1.602 × 10⁻¹⁶ C","e = 1.602 × 10⁻¹⁷ C","e = 1.602 × 10⁻¹⁸ C","e = 1.602 × 10⁻¹⁹ C"],a:3,exp:"इलेक्ट्रॉन पर आवेश e = 1.602 × 10⁻¹⁹ C"},
+{q:"इलेक्ट्रॉन का विशिष्ट आवेश होता है।",y:"2011A, 2025A",o:["1.8 × 10¹¹ C/kg","1.8 × 10⁻¹⁹ C/kg","1.9 × 10⁻¹⁹ C/kg","इनमें से कोई नहीं"],a:0,exp:"e/m = 1.8 × 10¹¹ C/kg"},
+{q:"8 कूलॉम ऋण आवेश में उपस्थित इलेक्ट्रॉनों की संख्या है -",y:"2024A",o:["5 × 10¹⁹","2.5 × 10¹⁹","12.8 × 10¹⁹","1.6 × 10¹⁹"],a:0,exp:"n = q/e = 5 × 10¹⁹"},
+{q:"संबंध q = ne में कौन n का मान संभव नहीं है?",y:"2021A",o:["4","8","4.2","100"],a:2,exp:"n हमेशा पूर्णांक होता है"},
+{q:"अनावेशित वस्तु पर 1 कूलॉम आवेश के लिए निकाले गए इलेक्ट्रॉन की संख्या?",y:"Important",o:["6.25 × 10¹⁸","6.25 × 10⁸","6.25 × 10²³","इनमें से कोई नहीं"],a:0,exp:"n = 1 / 1.6×10⁻¹⁹ = 6.25 × 10¹⁸"},
+{q:"दो आवेशों के बीच बल को नियंत्रित करने वाले नियम को कहा जाता है -",y:"2023A",o:["एम्पीयर का नियम","ओम का नियम","फैराडे का नियम","कूलॉम नियम"],a:3,exp:"दो आवेशों के बीच बल = कूलॉम नियम"},
+{q:"1 / 4πε₀ का मान होता है -",y:"2021A",o:["9 × 10⁹ Nm²C⁻²","9 × 10⁻⁹ Nm²C⁻²","9 × 10¹² Nm²C⁻²","9 × 10⁻¹² Nm²C⁻²"],a:0,exp:"1/4πε₀ = 9 × 10⁹"},
+{q:"ε₀ का मात्रक है -",y:"2020A",o:["Nm⁻¹","Fm⁻¹","CV⁻¹","F.m"],a:1,exp:"ε₀ का मात्रक = Fm⁻¹"},
+{q:"निर्वात में परावैद्युतांक होता है -",y:"2015A, 2022A",o:["9 × 10⁹ mF⁻¹","1.6 × 10⁻¹⁹ C","8.85 × 10⁻¹² Fm⁻¹","8.85 × 10⁻⁹ Fm⁻¹"],a:2,exp:"ε₀ = 8.85 × 10⁻¹² Fm⁻¹"},
+{q:"पानी का परावैद्युत स्थिरांक होता है -",y:"2021A, 2026",o:["80","60","1","42.2"],a:0,exp:"पानी का εr = 80"},
+{q:"हवा में εr का मान होता है -",y:"2021A",o:["शून्य","अनन्त","1","9 × 10⁹"],a:2,exp:"हवा में εr = 1"},
+{q:"हवा में दो धनावेशों के बीच परावैद्युत रखने पर प्रतिकर्षण बल?",y:"2025",o:["बढ़ जायेगा","घट जायेगा","वही रहेगा","शून्य हो जाएगा"],a:1,exp:"बल εr गुना घट जाता है"},
+{q:"दो वैद्युत क्षेत्र रेखाएँ एक-दूसरे को किस कोण पर काटती है?",y:"Important",o:["90°","45°","30°","नहीं काटती है"],a:3,exp:"दो क्षेत्र रेखाएँ कभी नहीं काटती"},
+{q:"प्रति इकाई आवेश पर लगने वाले बल को कहते हैं -",y:"2023A",o:["विद्युत प्रवाह","विद्युत विभव","विद्युत क्षेत्र","विद्युत स्पेस"],a:2,exp:"E = F/q"},
+{q:"कौन संबंध सही है?",y:"2021A",o:["E = F/q","E = qF","E = q/F","E = 1/4πε₀ × q/F"],a:0,exp:"E = F/q"},
+{q:"विद्युत-क्षेत्र में आवेशित कण पर लगने वाला बल?",y:"2021A",o:["qE","q/E","E/q","√qE"],a:0,exp:"F = qE"},
+{q:"विद्युत क्षेत्र की तीव्रता का S.I. मात्रक है?",y:"2022A",o:["NC","N/C","N.C²","N/C²"],a:1,exp:"E का मात्रक = N/C"},
+{q:"बिंदु आवेश के कारण E, दूरी r पर निर्भर करता है -",y:"Important",o:["E ∝ 1/r","E ∝ 1/r²","E ∝ 1/r³","E ∝ r"],a:1,exp:"E ∝ 1/r²"},
+{q:"विद्युत फ्लक्स का S.I. मात्रक है -",y:"2021A",o:["ओम-मीटर","एम्पीयर-मीटर","वोल्ट-मीटर","(वोल्ट)(मीटर)⁻¹"],a:2,exp:"फ्लक्स = Volt-meter"}
+],
+test2:[
+{q:"यदि किसी स्थान पर E हो, तो A क्षेत्रफल से गुजरने वाला फ्लक्स?",y:"Q.51",o:["ϕ = E × A","ϕ = E.A","ϕ = EA","ϕ = E/A"],a:1,exp:"फ्लक्स ϕ = E.A"},
+{q:"हवा में एकांक धनावेश से निकलने वाला सम्पूर्ण फ्लक्स?",y:"Q.52",o:["ε0","1/ε0","1/4πε0","4πε0"],a:1,exp:"ϕ = q/ε0 = 1/ε0"},
+{q:"विद्युतीय फ्लक्स का विमीय सूत्र?",y:"Q.53",o:["ML³T⁻³A⁻¹","ML⁻³T³A","ML⁻³T⁻³A⁻¹","इनमें कोई नहीं"],a:0,exp:"ϕ = E.A = [MLT⁻³A⁻¹][L²]"},
+{q:"विद्युत क्षेत्र रेखाओं से जानकारी प्राप्त होती है?",y:"Q.54",o:["क्षेत्र की शक्ति","दिशा","आवेश की प्रकृति","इनमें से सभी"],a:3,exp:"रेखाओं से शक्ति, दिशा, प्रकृति सब पता चलता है"},
+{q:"वैद्युत स्थैतिक बल एक केन्द्रीय बल होता है क्योंकि?",y:"Q.55",o:["यह दो आवेशों के केन्द्रों को मिलाने वाली रेखा के अनुदिश कार्य करता है","यह दो बिन्दुवत आवेशों पर आरोपित होता है","यह व्युत्क्रम वर्ग नियम के अनुसार कार्य करता है","इनमें से कोई नहीं"],a:0,exp:"केन्द्रीय बल = केन्द्रों को मिलाने वाली रेखा पर"},
+{q:"किसी वस्तु पर 100 nC आवेश हो तो उस पर कितने अतिरिक्त इलेक्ट्रॉन होंगे?",y:"Q.56",o:["6.25 × 10²⁷","1.6 × 10¹⁹","6.25 × 10¹⁸","6.25 × 10¹¹"],a:3,exp:"n = 100×10⁻⁹ / 1.6×10⁻¹⁹ = 6.25×10¹¹"},
+{q:"दो आवेशों के बीच की दूरी दुगुनी करने पर उनके बीच का बल?",y:"Q.57",o:["दुगुना","आधा","चार गुना","चौथाई"],a:3,exp:"F ∝ 1/r²"},
+{q:"1 मीटर की दूरी पर स्थित 1-1 कूलम्ब के दो आवेशों के बीच हवा में बल?",y:"Q.58",o:["1 N","9 × 10⁻⁹ N","9 × 10⁹ N","इनमें से कोई नहीं"],a:2,exp:"F = 9×10⁹ × 1×1 / 1 = 9×10⁹ N"},
+{q:"एक प्रोटॉन तथा एक इलेक्ट्रॉन एकसमान वैद्युत क्षेत्र में स्थित हैं?",y:"Q.59",o:["उन पर लगने वाले बल बराबर होंगे","बलों के परिमाण बराबर होंगे","उनके त्वरण बराबर होंगे","त्वरणों के परिमाण बराबर होंगे"],a:1,exp:"q same, F same, mass अलग इसलिए त्वरण अलग"},
+{q:"निम्न में कौन-सा वैद्युत क्षेत्र का मात्रक नहीं है?",y:"Q.60",o:["NC⁻¹","Vm⁻¹","JC⁻¹","JC⁻¹m⁻¹"],a:2,exp:"JC⁻¹ = Volt है, E का मात्रक नहीं"},
+{q:"एक वैद्युत क्षेत्र विक्षेपित कर सकता है?",y:"Q.61",o:["एक्स-किरणों को","न्यूट्रॉनों को","ऐल्फा-कणों को","गामा-किरणों को"],a:2,exp:"ऐल्फा कण आवेशित है, इसलिए विक्षेपित होगा"},
+{q:"आवेश का रेखीय घनत्व का मात्रक होता है?",y:"Q.62",o:["कूलॉम/मीटर","कूलॉम × मीटर","मीटर/कूलॉम","इनमें से कोई नहीं"],a:0,exp:"λ = Q/l, मात्रक C/m"},
+{q:"वैद्युत द्विध्रुव आघूर्ण एक वेक्टर है जिसकी दिशा होती है?",y:"Q.63",o:["उत्तर से दक्षिण","दक्षिण से उत्तर","धन से ऋण की ओर","ऋण से धनावेश की ओर"],a:3,exp:"p की दिशा ऋण से धन की ओर"},
+{q:"एक ऐल्फा कण 15×10⁴ N/C के क्षेत्र में स्थित है। उस पर बल?",y:"Q.64",o:["3.2×10⁻¹⁴ N","4.8×10⁻¹⁴ N","6.4×10⁻¹⁴ N","9.6×10⁻¹⁴ N"],a:1,exp:"F = qE = 2×1.6×10⁻¹⁹ × 15×10⁴ = 4.8×10⁻¹⁴ N"},
+{q:"दो बिन्दु आवेशों के बीच कूलम्ब बल दूरी के साथ बदलता है?",y:"Q.65",o:["r","1/r","r²","1/r²"],a:3,exp:"F ∝ 1/r²"},
+{q:"किसी वस्तु पर आवेश की न्यूनतम मात्रा कम नहीं हो सकती?",y:"Q.66",o:["1.6 × 10⁻¹⁹ कूलम्ब से","3.2 × 10⁻¹⁹ कूलम्ब से","4.8 × 10⁻¹⁹ कूलम्ब से","1 कूलम्ब से"],a:0,exp:"न्यूनतम = e"},
+{q:"डिबाई मात्रक है?",y:"Q.67",o:["आवेश का","विभव का","विद्युत द्विध्रुव आघूर्ण का","कोई नहीं"],a:2,exp:"Debye = द्विध्रुव आघूर्ण का मात्रक"},
+{q:"साबुन के बुलबुले को आवेशित करने पर उसकी त्रिज्या?",y:"Q.68",o:["बढ़ती है","घटती है","अपरिवर्तित रहती है","शून्य हो जाती है"],a:0,exp:"समान आवेश प्रतिकर्षण करते हैं, बुलबुला फैलता है"},
+{q:"समान विद्युत क्षेत्र में द्विध्रुव पर बल युग्म आघूर्ण अधिकतम है जब कोण है?",y:"Q.69",o:["शून्य","90°","180°","45°"],a:1,exp:"τ = pE sinθ, 90° पर max"},
+{q:"किसी वस्तु पर आवेश का कारण है?",y:"Q.70",o:["न्यूट्रॉन का स्थानांतरण","प्रोटॉन का स्थानांतरण","इलेक्ट्रॉन का स्थानांतरण","प्रोटॉन तथा न्यूट्रॉन दोनों"],a:2,exp:"इलेक्ट्रॉन के आने-जाने से आवेश आता है"},
+{q:"एक द्विध्रुव एक पृष्ठ से घिरा है। पृष्ठ पर कुल फ्लक्स?",y:"Q.71",o:["अनंत","शून्य","आवेश पर निर्भर","स्थिति पर निर्भर"],a:1,exp:"Net charge 0, फ्लक्स 0"},
+{q:"किसी आवेशित चालक के नजदीक E का मान?",y:"Q.72",o:["σ/ε₀","σ/2ε₀","σ × ε₀","शून्य"],a:0,exp:"चालक के पास E = σ/ε₀"},
+{q:"किसी गोलीय पृष्ठ के अंदर +q रखने पर फ्लक्स?",y:"Q.73",o:["q × ε0","q/ε0","ε0/q","q²/ε0"],a:1,exp:"गाउस नियम ϕ = q/ε0"},
+{q:"एक बन्द पृष्ठ के अंदर n द्विध्रुव हैं। कुल फ्लक्स?",y:"Q.74",o:["q/ε0","2q/ε0","nq/ε0","शून्य"],a:3,exp:"Net charge 0"},
+{q:"धातु के आवेशित गोले के पृष्ठ से केन्द्र की ओर जाने पर E?",y:"Q.75",o:["घटता है","बढ़ता है","उतना ही रहता है","सर्वत्र शून्य रहता है"],a:3,exp:"चालक के अंदर E = 0"}
+],
+model:[
+{q:"Model Paper - आवेश का विमा होता है?",y:"Model 2027",o:["AT","AT⁻¹","A⁻¹T","AT²"],a:0,exp:"आवेश = धारा × समय"},
+{q:"Model Paper - 1 / 4πε₀ का मान होता है -",y:"Model 2027",o:["9 × 10⁹ Nm²C⁻²","9 × 10⁻⁹ Nm²C⁻²","9 × 10¹² Nm²C⁻²","9 × 10⁻¹² Nm²C⁻²"],a:0,exp:"1/4πε₀ = 9 × 10⁹"},
+{q:"Model Paper - पानी का परावैद्युत स्थिरांक होता है -",y:"Model 2027",o:["80","60","1","42.2"],a:0,exp:"पानी का εr = 80"},
+{q:"Model Paper - विद्युत क्षेत्र की तीव्रता का S.I. मात्रक है?",y:"Model 2027",o:["NC","N/C","N.C²","N/C²"],a:1,exp:"E का मात्रक = N/C"},
+{q:"Model Paper - विद्युत फ्लक्स का S.I. मात्रक है -",y:"Model 2027",o:["ओम-मीटर","एम्पीयर-मीटर","वोल्ट-मीटर","(वोल्ट)(मीटर)⁻¹"],a:2,exp:"फ्लक्स = Volt-meter"}
+]
+};
+let current='test1', idx=0, correct=0, wrong=0, answered=false;
+let data=allData[current];
+function switchTest(t){current=t; data=allData[t]; idx=0; correct=0; wrong=0;
+document.getElementById('btn1').classList.toggle('active',t=='test1');
+document.getElementById('btn2').classList.toggle('active',t=='test2');
+document.getElementById('btn3').classList.toggle('active',t=='model');
+document.getElementById('resultBox').style.display='none';
+document.getElementById('quizBox').style.display='block';
+loadQ();}
+function loadQ(){answered=false;document.getElementById("nextBtn").style.display="none";document.getElementById("explain").style.display="none";document.getElementById("progress").innerText="Question "+(idx+1)+" / "+data.length;document.getElementById("score").innerText="Score: "+correct+" ✅ | "+wrong+" ❌";document.getElementById("qno").innerText="Q."+(idx+1);document.getElementById("year").innerText="["+data[idx].y+"]";document.getElementById("question").innerText=data[idx].q;let box=document.getElementById("options");box.innerHTML="";data[idx].o.forEach((opt,i)=>{let b=document.createElement("button");b.className="opt";b.innerText="("+["A","B","C","D"][i]+")  "+opt;b.onclick=()=>check(b,i);box.appendChild(b);});}
+function check(btn,i){if(answered) return;answered=true;let all=document.querySelectorAll(".opt");if(i===data[idx].a){btn.classList.add("correct");correct++;}else{btn.classList.add("wrong");all[data[idx].a].classList.add("correct");wrong++;}document.getElementById("score").innerText="Score: "+correct+" ✅ | "+wrong+" ❌";let ex=document.getElementById("explain");ex.style.display="block";ex.innerHTML="<b>✅ सही उत्तर: ("+["A","B","C","D"][data[idx].a]+") "+data[idx].o[data[idx].a]+"</b><br>"+data[idx].exp;document.getElementById("nextBtn").style.display="block";if(idx===data.length-1) document.getElementById("nextBtn").innerText="Result Dekho 🏆";}
+function nextQ(){if(idx<data.length-1){idx++;loadQ();}else{document.getElementById("quizBox").style.display="none";let r=document.getElementById("resultBox");r.style.display="block";document.getElementById("finalScore").innerText="Tera Score: "+correct+" / "+data.length;let per=Math.round(correct/data.length*100);document.getElementById("msg").innerText=per>=80?"🔥 Ekdum Topper!":"👍 Badhiya! Thoda aur revision kar le!";}}
+function restartTest(){switchTest(current);}
+loadQ();
+</script>
+</body>
+</html>
